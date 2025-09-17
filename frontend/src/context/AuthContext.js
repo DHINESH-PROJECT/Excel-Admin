@@ -45,6 +45,24 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
+  const register = async (name, email, password, role = "user") => {
+    try {
+      const response = await API.post("/auth/register", { name, email, password, role })
+      const { token, user: userData } = response.data
+
+      localStorage.setItem("token", token)
+      localStorage.setItem("user", JSON.stringify(userData))
+      setUser(userData)
+
+      return { success: true }
+    } catch (error) {
+      return {
+        success: false,
+        error: error.response?.data?.message || "Registration failed",
+      }
+    }
+  }
+
   const logout = () => {
     localStorage.removeItem("token")
     localStorage.removeItem("user")
@@ -62,6 +80,7 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     login,
+    register,
     logout,
     hasRole,
     hasAnyRole,

@@ -53,6 +53,8 @@ const uploadFile = async (req, res) => {
       return res.status(400).json({ message: "No file uploaded" })
     }
 
+    const { description, category } = req.body
+
     let fileUrl = `/uploads/${req.file.filename}`
 
     // Upload to Cloudinary if configured
@@ -66,11 +68,13 @@ const uploadFile = async (req, res) => {
 
     // Save file info to database
     const fileUpload = new FileUpload({
-      filename: req.file.filename,
+      fileName: req.file.originalname,
       originalName: req.file.originalname,
-      fileUrl: fileUrl,
+      filePath: fileUrl,
+      fileType: req.file.mimetype,
       fileSize: req.file.size,
-      mimeType: req.file.mimetype,
+      description: description || "",
+      category: category || "document",
       uploadedBy: req.user._id,
       status: "pending",
     })
@@ -78,7 +82,9 @@ const uploadFile = async (req, res) => {
     await fileUpload.save()
 
     // Emit real-time update
-    req.io.emit("fileUploaded", { fileId: fileUpload._id })
+    if (req.io) {
+      req.io.emit("fileUploaded", { fileId: fileUpload._id })
+    }
 
     res.status(201).json({
       message: "File uploaded successfully",
@@ -94,7 +100,7 @@ const getPendingFiles = async (req, res) => {
   try {
     const files = await FileUpload.find({ status: "pending" })
       .populate("uploadedBy", "name email")
-      .sort({ uploadedAt: -1 })
+      .sort({ uploadDate: -1 })
 
     res.json({ files })
   } catch (error) {
@@ -160,10 +166,117 @@ const rejectFile = async (req, res) => {
   }
 }
 
+// Get User's Files
+const getUserFiles = async (req, res) => {
+  try {
+    const files = await FileUpload.find({ uploadedBy: req.user._id })
+      .sort({ uploadDate: -1 })
+
+    res.json({ files })
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message })
+  }
+}
+
+// Get User's File Statistics
+const getUserStats = async (req, res) => {
+  try {
+    const userId = req.user._id
+    
+    const totalFiles = await FileUpload.countDocuments({ uploadedBy: userId })
+    const pendingFiles = await FileUpload.countDocuments({ uploadedBy: userId, status: "pending" })
+    const approvedFiles = await FileUpload.countDocuments({ uploadedBy: userId, status: "approved" })
+    const rejectedFiles = await FileUpload.countDocuments({ uploadedBy: userId, status: "rejected" })
+
+    const stats = {
+      totalFiles,
+      pendingFiles,
+      approvedFiles,
+      rejectedFiles
+    }
+
+    res.json({ stats })
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message })
+  }
+}
+
+// Get User's Recent Files
+const getRecentFiles = async (req, res) => {
+  try {
+    const files = await FileUpload.find({ uploadedBy: req.user._id })
+      .sort({ uploadDate: -1 })
+      .limit(5)
+
+    res.json({ files })
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message })
+  }
+}
+
+// Delete User's File
+const deleteFile = async (req, res) => {
+  try {
+    const { id } = req.params
+    
+    const file = await FileUpload.findOne({ 
+      _id: id, 
+      uploadedBy: req.user._id 
+    })
+    
+    if (!file) {
+      return res.status(404).json({ message: "File not found or unauthorized" })
+    }
+
+    // Only allow deletion of pending files
+    if (file.status !== "pending") {
+      return res.status(400).json({ message: "Cannot delete processed files" })
+    }
+
+    await FileUpload.findByIdAndDelete(id)
+    
+    res.json({ message: "File deleted successfully" })
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message })
+  }
+}
+
+// Download File
+const downloadFile = async (req, res) => {
+  try {
+    const { id } = req.params
+    
+    const file = await FileUpload.findOne({ 
+      _id: id, 
+      uploadedBy: req.user._id 
+    })
+    
+    if (!file) {
+      return res.status(404).json({ message: "File not found or unauthorized" })
+    }
+
+    res.json({ 
+      message: "File found", 
+      file: {
+        fileName: file.fileName,
+        filePath: file.filePath,
+        fileSize: file.fileSize
+      }
+    })
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message })
+  }
+}
+
 module.exports = {
   upload,
   uploadFile,
   getPendingFiles,
   approveFile,
   rejectFile,
+  getUserFiles,
+  getUserStats,
+  getRecentFiles,
+  deleteFile,
+  downloadFile,
 }

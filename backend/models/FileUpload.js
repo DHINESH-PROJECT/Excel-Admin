@@ -1,7 +1,7 @@
 const mongoose = require("mongoose")
 
 const fileUploadSchema = new mongoose.Schema({
-  filename: {
+  fileName: {
     type: String,
     required: true,
   },
@@ -9,7 +9,11 @@ const fileUploadSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  fileUrl: {
+  filePath: {
+    type: String,
+    required: true,
+  },
+  fileType: {
     type: String,
     required: true,
   },
@@ -17,9 +21,14 @@ const fileUploadSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
-  mimeType: {
+  description: {
     type: String,
-    required: true,
+    default: "",
+  },
+  category: {
+    type: String,
+    enum: ["document", "spreadsheet", "presentation", "other"],
+    default: "document",
   },
   uploadedBy: {
     type: mongoose.Schema.Types.ObjectId,
@@ -31,7 +40,7 @@ const fileUploadSchema = new mongoose.Schema({
     enum: ["pending", "approved", "rejected"],
     default: "pending",
   },
-  uploadedAt: {
+  uploadDate: {
     type: Date,
     default: Date.now,
   },
@@ -42,7 +51,7 @@ const fileUploadSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
   },
-  rejectionReason: {
+  comments: {
     type: String,
   },
 })

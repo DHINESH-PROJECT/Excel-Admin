@@ -1,49 +1,76 @@
 "use client"
-import { NavLink } from "react-router-dom"
+import { NavLink, useLocation } from "react-router-dom"
 import { useAuth } from "../context/AuthContext.js"
-import { LayoutDashboard, Users, FileText, UserPlus, Crown, User } from "lucide-react"
+import { LayoutDashboard, Users, FileText, UserPlus, Crown, User, Upload } from "lucide-react"
 
 const Sidebar = () => {
   const { user, hasAnyRole } = useAuth()
+  const location = useLocation()
+  
+  // Determine if we're in user or admin area
+  const isUserArea = location.pathname.startsWith('/user')
+  const basePath = isUserArea ? '/user' : '/admin'
 
-  const navigation = [
+  const userNavigation = [
     {
       name: "Dashboard",
-      href: "/dashboard",
+      href: "/user/dashboard",
       icon: LayoutDashboard,
-      roles: ["user", "admin", "superadmin"],
+      roles: ["user"],
+    },
+    {
+      name: "My Files",
+      href: "/user/files",
+      icon: FileText,
+      roles: ["user"],
+    },
+  ]
+
+  const adminNavigation = [
+    {
+      name: "Dashboard",
+      href: "/admin/dashboard",
+      icon: LayoutDashboard,
+      roles: ["admin", "superadmin"],
     },
     {
       name: "File Approvals",
-      href: "/files",
+      href: "/admin/files",
       icon: FileText,
       roles: ["admin", "superadmin"],
     },
     {
       name: "User Management",
-      href: "/users",
+      href: "/admin/users",
       icon: Users,
       roles: ["admin", "superadmin"],
     },
     {
       name: "Admin Requests",
-      href: "/requests",
+      href: "/admin/requests",
       icon: UserPlus,
       roles: ["superadmin"],
     },
   ]
+
+  const navigation = isUserArea ? userNavigation : adminNavigation
+  const panelTitle = isUserArea ? "User Portal" : "Admin Panel"
 
   return (
     <div className="fixed inset-y-0 left-0 w-64 bg-white shadow-lg border-r border-gray-200">
       <div className="flex flex-col h-full">
         <div className="flex items-center px-6 py-4 border-b border-gray-200">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center">
-              <Crown className="w-6 h-6 text-white" />
+            <div className={`w-10 h-10 ${isUserArea ? 'bg-blue-500' : 'bg-orange-500'} rounded-xl flex items-center justify-center`}>
+              {isUserArea ? (
+                <FileText className="w-6 h-6 text-white" />
+              ) : (
+                <Crown className="w-6 h-6 text-white" />
+              )}
             </div>
             <div>
-              <h2 className="text-lg font-bold text-gray-900">DataViz Pro</h2>
-              <p className="text-xs text-gray-500">Admin Panel</p>
+              <h2 className="text-lg font-bold text-gray-900">Excel Admin</h2>
+              <p className="text-xs text-gray-500">{panelTitle}</p>
             </div>
           </div>
         </div>

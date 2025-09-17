@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Navigate } from "react-router-dom"
+import { Navigate, Link } from "react-router-dom"
 import { useAuth } from "../context/AuthContext.js"
 import { Crown, Mail, Lock, AlertCircle } from "lucide-react"
 
@@ -14,8 +14,20 @@ const Login = () => {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
+  const getRedirectPath = (role) => {
+    switch (role) {
+      case "superadmin":
+      case "admin":
+        return "/admin/dashboard"
+      case "user":
+      default:
+        return "/user/dashboard"
+    }
+  }
+
   if (user) {
-    return <Navigate to="/dashboard" replace />
+    const path = getRedirectPath(user.role)
+    return <Navigate to={path} replace />
   }
 
   const handleChange = (e) => {
@@ -105,6 +117,15 @@ const Login = () => {
             >
               {loading ? "Signing in..." : "Sign In"}
             </button>
+
+            <div className="text-center mt-4">
+              <p className="text-sm text-gray-600">
+                Don't have an account?{" "}
+                <Link to="/register" className="font-medium text-orange-600 hover:text-orange-500">
+                  Create one here
+                </Link>
+              </p>
+            </div>
           </div>
         </form>
       </div>

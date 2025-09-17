@@ -12,7 +12,7 @@ const generateToken = (userId) => {
 // Register User
 const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body
+    const { name, email, password, role = "user" } = req.body
 
     // Check if user already exists
     const existingUser = await User.findOne({ email })
@@ -20,8 +20,8 @@ const register = async (req, res) => {
       return res.status(400).json({ message: "User already exists with this email" })
     }
 
-    // Create new user
-    const user = new User({ name, email, password })
+    // Create new user with specified role
+    const user = new User({ name, email, password, role })
     await user.save()
 
     // Generate token
