@@ -1,7 +1,7 @@
 "use client"
 
 import { createContext, useContext, useState, useEffect } from "react"
-import API from "../api/axios"
+import API from "../api/axios.js"
 
 const AuthContext = createContext()
 

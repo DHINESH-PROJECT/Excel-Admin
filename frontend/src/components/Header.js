@@ -1,5 +1,5 @@
 "use client"
-import { useAuth } from "../context/AuthContext"
+import { useAuth } from "../context/AuthContext.js"
 import { LogOut, User } from "lucide-react"
 
 const Header = () => {

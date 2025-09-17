@@ -1,6 +1,6 @@
 "use client"
 import { NavLink } from "react-router-dom"
-import { useAuth } from "../context/AuthContext"
+import { useAuth } from "../context/AuthContext.js"
 import { LayoutDashboard, Users, FileText, UserPlus, Crown, User } from "lucide-react"
 
 const Sidebar = () => {

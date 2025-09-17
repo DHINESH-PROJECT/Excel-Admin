@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useAuth } from "../context/AuthContext"
-import API from "../api/axios"
+import { useAuth } from "../context/AuthContext.js"
+import API from "../api/axios.js"
 import { UserPlus, Check, X, User } from "lucide-react"
 
 const AdminPromotionRequests = () => {

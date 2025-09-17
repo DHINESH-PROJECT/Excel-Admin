@@ -1,12 +1,12 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useAuth } from "../context/AuthContext"
-import StatCard from "../components/StatCard"
-import FileApprovalQueue from "../components/FileApprovalQueue"
-import AdminPromotionRequests from "../components/AdminPromotionRequests"
-import UserManagement from "../components/UserManagement"
-import API from "../api/axios"
+import { useAuth } from "../context/AuthContext.js"
+import StatCard from "../components/StatCard.js"
+import FileApprovalQueue from "../components/FileApprovalQueue.js"
+import AdminPromotionRequests from "../components/AdminPromotionRequests.js"
+import UserManagement from "../components/UserManagement.js"
+import API from "../api/axios.js"
 import { Users, Clock, FileText, UserPlus } from "lucide-react"
 
 const Dashboard = () => {

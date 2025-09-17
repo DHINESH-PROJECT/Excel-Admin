@@ -1,12 +1,12 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom"
-import { AuthProvider } from "./context/AuthContext"
-import ProtectedRoute from "./components/ProtectedRoute"
-import Layout from "./components/Layout"
-import Login from "./pages/Login"
-import Dashboard from "./pages/Dashboard"
-import Users from "./pages/Users"
-import Files from "./pages/Files"
-import Requests from "./pages/Requests"
+import { AuthProvider } from "./context/AuthContext.js"
+import ProtectedRoute from "./components/ProtectedRoute.js"
+import Layout from "./components/Layout.js"
+import Login from "./pages/Login.js"
+import Dashboard from "./pages/Dashboard.js"
+import Users from "./pages/Users.js"
+import Files from "./pages/Files.js"
+import Requests from "./pages/Requests.js"
 
 function App() {
   return (
